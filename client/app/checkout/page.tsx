@@ -4,7 +4,7 @@ import { ChangeEvent, FormEvent, useCallback, useEffect, useMemo, useState } fro
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, BadgeCheck, LoaderCircle, MapPin, Navigation, ShieldAlert, ShoppingBag, Trash2 } from "lucide-react";
+import { ArrowLeft, BadgeCheck, LoaderCircle, MapPin, Minus, Navigation, Plus, ShieldAlert, ShoppingBag, Trash2 } from "lucide-react";
 import { useAuth } from "@/app/providers";
 import { api, uploadApi } from "@/lib/api";
 import { CartItem, readCart, writeCart } from "@/app/lib/cart";
@@ -601,7 +601,27 @@ export default function CheckoutPage() {
                       <p className="truncate text-sm font-semibold text-slate-800">{item.name}</p>
                       <p className="text-xs text-slate-500">{money(item.unitPrice)} each</p>
                       <div className="mt-1.5 flex items-center gap-2">
-                        <input type="number" min={1} max={999} value={item.quantity} onChange={(e) => setQty(item.productId, Number(e.target.value))} className="h-7 w-16 rounded border border-slate-200 px-2 text-xs" />
+                        <div className="flex items-center rounded-lg border border-slate-200">
+                          <button
+                            type="button"
+                            onClick={() => setQty(item.productId, item.quantity - 1)}
+                            disabled={item.quantity <= 1}
+                            aria-label={`Decrease quantity of ${item.name}`}
+                            className="flex h-7 w-7 items-center justify-center text-slate-600 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+                          >
+                            <Minus size={13} />
+                          </button>
+                          <span className="w-8 text-center text-xs font-semibold text-slate-800">{item.quantity}</span>
+                          <button
+                            type="button"
+                            onClick={() => setQty(item.productId, item.quantity + 1)}
+                            disabled={item.quantity >= 999}
+                            aria-label={`Increase quantity of ${item.name}`}
+                            className="flex h-7 w-7 items-center justify-center text-slate-600 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+                          >
+                            <Plus size={13} />
+                          </button>
+                        </div>
                         <button type="button" onClick={() => setCart(items.filter((i) => i.productId !== item.productId))} aria-label={`Remove ${item.name}`} className="text-slate-400 hover:text-red-600">
                           <Trash2 size={14} />
                         </button>

@@ -319,6 +319,7 @@ export default function ProductDetails({ product }: { product: Product }) {
   const [selectedImage, setSelectedImage] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [cartMessage, setCartMessage] = useState("");
+  const [cartSuccess, setCartSuccess] = useState(false);
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
   const [selectedReward, setSelectedReward] = useState<ProductReward | null>(null);
 
@@ -382,14 +383,17 @@ export default function ProductDetails({ product }: { product: Product }) {
       const existing = cart.find((item) => item.productId === cartKey);
       const nextQuantity = (existing?.quantity || 0) + 1;
       if (nextQuantity > effectiveStock) {
+        setCartSuccess(false);
         return setCartMessage(t("checkout.stock_limit", "There is not enough stock for another item."));
       }
       const displayName = activeSize ? `${product.name} — Size ${activeSize.size}` : product.name;
       const nextItem = { productId: cartKey, name: displayName, slug: product.slug, image: currentImage, unitPrice: effectivePrice, quantity: nextQuantity };
       writeCart(existing ? cart.map((item) => (item.productId === cartKey ? nextItem : item)) : [...cart, nextItem]);
+      setCartSuccess(true);
       setCartMessage(t("checkout.added_to_cart", "Added to your order."));
     } catch (error) {
       console.error("Could not save product to the cart:", error);
+      setCartSuccess(false);
       setCartMessage(t("checkout.cart_save_error", "Could not save your order. Please try again."));
     }
   };
@@ -548,9 +552,13 @@ export default function ProductDetails({ product }: { product: Product }) {
               </div>
 
               {cartMessage && (
-                <div className="mt-3 flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-emerald-900">
+                <div className={`mt-3 flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-xs font-semibold ${cartSuccess ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-red-200 bg-red-50 text-red-700"}`}>
                   <span className="flex items-center gap-1.5"><CheckIcon /> {cartMessage}</span>
-                  <Link href="/checkout" className="underline">{t("checkout.view_cart", "Checkout")}</Link>
+                  {cartSuccess && (
+                    <Link href="/checkout" className="shrink-0 rounded-lg bg-[#20283a] px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-[#30384f]">
+                      {t("checkout.go_to_checkout", "Checkout")}
+                    </Link>
+                  )}
                 </div>
               )}
             </div>

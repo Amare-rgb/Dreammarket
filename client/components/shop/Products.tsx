@@ -754,9 +754,14 @@ export default function Products() {
                           </button>
 
                           {fb && (
-                            <p className={`mt-2 text-center text-[11px] font-semibold ${fb.isError ? "text-red-600" : "text-emerald-700"}`}>
-                              {fb.message}
-                            </p>
+                            <div className={`mt-2 flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold ${fb.isError ? "bg-red-50 text-red-600" : "bg-emerald-50 text-emerald-700"}`}>
+                              <span>{fb.message}</span>
+                              {!fb.isError && (
+                                <Link href="/checkout" className="shrink-0 rounded-md bg-[#20283a] px-2.5 py-1 text-[10px] font-bold text-white transition hover:bg-[#30384f]">
+                                  {t("checkout.go_to_checkout", "Checkout")}
+                                </Link>
+                              )}
+                            </div>
                           )}
                         </div>
                       </div>
