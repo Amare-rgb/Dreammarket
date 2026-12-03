@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import axios, { AxiosError } from "axios";
 import { Download, RefreshCw, Package } from "lucide-react";
 import { hardNavigate } from "@/lib/navigation";
+import RestockRecommendations from "@/components/admin/RestockRecommendations";
 interface User {
   id: string;
   name: string;
@@ -373,6 +374,9 @@ export default function DashboardPage() {
           them.
         </div>
       )}
+
+      {/* Restock recommendations from real sales data */}
+      <RestockRecommendations />
 
       {/* Recent Products Table */}
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
