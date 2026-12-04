@@ -685,7 +685,7 @@ export default function Products() {
                   return (
                     <article key={product.id} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#3a2a1e]/10 bg-white shadow-[0_10px_24px_rgba(58,42,30,.05)] transition hover:-translate-y-0.5 hover:shadow-[0_16px_36px_rgba(58,42,30,.10)]">
                       <Link href={`/shop/${encodeURIComponent(product.slug || product.id)}`} className="relative block overflow-hidden bg-[#2a1f18]" style={{ aspectRatio: "5 / 4" }}>
-                        <ProductImage src={img} videoUrl={product.videoUrl} alt={product.name} priority={idx < 3} />
+                        <ProductImage src={img} videoUrl={product.videoUrl} alt={product.name} priority={idx < 4} />
                         {product.badge && (
                           <span className="absolute left-3 top-3 rounded-full bg-[#EB6D3D] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow">
                             {product.badge}

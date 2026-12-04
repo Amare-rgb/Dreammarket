@@ -201,8 +201,8 @@ function CategoryCard({
                 fill
                 sizes="(max-width: 640px) 25vw, 12vw"
                 className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.06]"
-                loading={priority && idx === 0 ? "eager" : "lazy"}
-                fetchPriority={priority && idx === 0 ? "high" : "auto"}
+                loading={priority ? "eager" : "lazy"}
+                fetchPriority={priority ? "high" : "auto"}
                 unoptimized
               />
             ) : (
@@ -487,8 +487,8 @@ export default function HomeStorefront() {
                             fill
                             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 16vw"
                             className="object-cover transition-transform duration-300 group-hover:scale-105"
-                            loading={index < 2 ? "eager" : "lazy"}
-                            fetchPriority={index < 2 ? "high" : "auto"}
+                            loading={index < 6 ? "eager" : "lazy"}
+                            fetchPriority={index < 6 ? "high" : "auto"}
                             unoptimized
                           />
                         ) : (
