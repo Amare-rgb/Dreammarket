@@ -10,7 +10,7 @@ import {
   X,
 } from "lucide-react";
 import { api } from "@/lib/api";
-import LocationPicker from "@/components/admin/LocationPicker";
+import LocationPicker from "@/components/location/LocationPicker";
 
 interface DeliveryRegion {
   id: string;

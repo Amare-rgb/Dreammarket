@@ -1,6 +1,4 @@
-// components/layout/Navbar.tsx
 "use client";
-
 import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Image from "next/image";

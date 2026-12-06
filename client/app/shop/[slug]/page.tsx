@@ -1,11 +1,9 @@
 import ProductDetails from "@/components/shop/ProductDetails";
 import { notFound } from "next/navigation";
-
 export interface ProductPrice {
   currency: string;
   amount: number;
 }
-
 export interface Product {
   id: string;
   slug: string;
@@ -64,12 +62,10 @@ function resolveMedia(raw: unknown, kind: MediaKind): string | null {
   if (s.startsWith("res.cloudinary.com/")) return `https://${s}`;
   return null;
 }
-
 interface RawPrice {
   currency?: string;
   amount?: number | string;
 }
-
 interface RawProduct {
   id?: string;
   _id?: string;
@@ -106,7 +102,6 @@ interface RawProduct {
     expiresAt?: string | null;
   }[] | null;
 }
-
 const isNonEmptyString = (v: unknown): v is string =>
   typeof v === "string" && v.trim().length > 0;
 
@@ -255,6 +250,5 @@ export default async function ProductDetailsPage({
   }
 
   if (!fetchedProduct) notFound();
-
   return <ProductDetails product={fetchedProduct} />;
 }

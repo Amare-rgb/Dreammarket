@@ -1,8 +1,5 @@
-// context/SettingsContext.tsx
 "use client";
-
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-
 const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000").replace(/\/+$/, "");
 const CACHE_KEY = "site_settings";
 const LEGACY_THEMES = ["#e0a83c", "#f3733c", "#d85d32", "#eb6d3d"];

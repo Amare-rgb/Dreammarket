@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Home, ShoppingBag, Mail, ArrowLeft } from "lucide-react";
-
 export default function NotFound() {
   return (
     <main className="min-h-screen bg-[#faf6ee] flex items-center justify-center px-5 py-16">
@@ -14,7 +13,6 @@ export default function NotFound() {
             4<span className="text-[#e0a83c]">0</span>4
           </span>
         </div>
-
         {/* Heading */}
         <h1 className="font-serif-heading text-2xl sm:text-3xl font-bold text-[#1a1410] tracking-[-0.03em]">
           Page Not Found

@@ -122,13 +122,13 @@ function ArticlesBrowser() {
   const showFeatured = !urlSearch.trim() && filtered.length > 0;
   const activeName = activeCategory === "all" ? "All articles" : categoryName(categories, activeCategory, language);
 
-  const catBtn = (slug: string, label: string, count: number) => (
-    <li key={slug}>
-      <button type="button" onClick={() => chooseCategory(slug)} aria-current={activeCategory === slug ? "page" : undefined} className={`rounded-full px-4 py-2 text-sm font-semibold transition ${activeCategory === slug ? "bg-[#20283a] text-white" : "text-slate-600 hover:bg-slate-100"}`}>
-        {label} <span className="ml-1 opacity-70">{count}</span>
-      </button>
-    </li>
-  );
+  const categoryOptions = [
+    { slug: "all", label: `${t("articles.all", "All")} (${totalCount})` },
+    ...categories.map((c) => ({
+      slug: c.slug,
+      label: `${language === "am" && c.nameAm ? c.nameAm : c.name} (${c.count})`,
+    })),
+  ];
 
   const featuredText = (a: ArticleSummary) => (
     <article key={a.id} className="group py-5 first:pt-0 last:pb-0">
@@ -260,11 +260,18 @@ function ArticlesBrowser() {
 
       <nav id="articles-feed" aria-label="Article categories" className="sticky top-0 z-30 scroll-mt-0 border-b border-slate-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <div className="flex-1 overflow-x-auto">
-            <ul className="flex min-w-max items-center gap-1">
-              {catBtn("all", t("articles.all", "All"), totalCount)}
-              {categories.map((c) => catBtn(c.slug, language === "am" && c.nameAm ? c.nameAm : c.name, c.count))}
-            </ul>
+          <div className="flex-1">
+            <label htmlFor="article-category" className="sr-only">{t("articles.category_filter", "Filter by category")}</label>
+            <select
+              id="article-category"
+              value={activeCategory}
+              onChange={(e) => chooseCategory(e.target.value)}
+              className="h-10 w-full max-w-xs rounded-full border border-slate-200 bg-slate-50 px-4 text-sm font-semibold text-slate-700 outline-none transition focus:border-[#EB6D3D] focus:bg-white focus:ring-2 focus:ring-[#EB6D3D]/20"
+            >
+              {categoryOptions.map((opt) => (
+                <option key={opt.slug} value={opt.slug}>{opt.label}</option>
+              ))}
+            </select>
           </div>
           <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto">
             <button type="button" onClick={() => setShowNewsletter((v) => !v)} aria-expanded={showNewsletter} className={`flex h-10 items-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-bold transition ${showNewsletter ? "bg-[#1d4ed8] text-white" : "bg-[#1d4ed8]/10 text-[#1d4ed8] hover:bg-[#1d4ed8]/20"}`}>Edit Smarter</button>

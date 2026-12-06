@@ -20,7 +20,7 @@ const emptyForm = {
 };
 type FormKey = keyof typeof emptyForm;
 
-// Amharic translation fields
+
 const amFields: { key: FormKey; label: string; placeholder: string; rows?: number; max?: number }[] = [
   { key: "titleAm", label: "የጽሑፉ ርዕስ", placeholder: "Enter Amharic title", max: 180 },
   { key: "descriptionAm", label: "ማጠቃለያ", placeholder: "Enter Amharic description", rows: 2, max: 1000 },
@@ -28,7 +28,7 @@ const amFields: { key: FormKey; label: string; placeholder: string; rows?: numbe
   { key: "noteAm", label: "ተጨማሪ ማስታወሻ", placeholder: "Any extra notes in Amharic...", rows: 2 },
 ];
 
-// Upload configs (image + pdf share one handler)
+
 const uploadKinds = {
   image: {
     valid: (f: File) => f.type.startsWith("image/"),
@@ -102,7 +102,7 @@ export default function NewArticleNotePage() {
   const effectiveCategory =
     category || categories.find((c) => !c.parentId)?.slug || categories[0]?.slug || "";
 
-  // Top-level categories with their subcategories
+  
   const categoryOptions = useMemo(() => {
     const childrenOf = new Map<string, typeof categories>();
     for (const c of categories) {

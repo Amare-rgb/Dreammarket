@@ -1,5 +1,4 @@
 "use client";
-
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -7,7 +6,6 @@ import { ArrowRight, ChevronRight, ShoppingCart } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { readCart, writeCart } from "@/app/lib/cart";
 import ProductCountdown from "@/components/shop/ProductCountdown";
-
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_URL ||
   process.env.NEXT_PUBLIC_API_BASE_URL ||
@@ -18,12 +16,10 @@ interface PriceEntry {
   currency: string;
   amount: number;
 }
-
 interface RawPriceEntry {
   currency?: string | null;
   amount?: number | string | null;
 }
-
 interface CategoryData {
   id?: string;
   name: string;
@@ -33,7 +29,6 @@ interface CategoryData {
   images?: string[] | null;
   _count?: { products?: number };
 }
-
 interface HomeProductData {
   id: string;
   slug?: string;
@@ -55,7 +50,6 @@ interface HomeProductData {
   saleEndDate?: string | null;
   unitOfMeasurement?: string | null;
 }
-
 interface CategoryItem {
   id: string;
   title: string;
@@ -66,7 +60,6 @@ interface CategoryItem {
   maxPrice: number | null;
   priceCurrency: string;
 }
-
 function resolveImage(raw?: string | null): string | null {
   if (!raw) return null;
   const s = String(raw).trim();
@@ -201,8 +194,8 @@ function CategoryCard({
                 fill
                 sizes="(max-width: 640px) 25vw, 12vw"
                 className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.06]"
-                loading={priority ? "eager" : "lazy"}
-                fetchPriority={priority ? "high" : "auto"}
+                loading="eager"
+                fetchPriority={priority && idx === 0 ? "high" : "auto"}
                 unoptimized
               />
             ) : (

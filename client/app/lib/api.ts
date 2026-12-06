@@ -206,6 +206,9 @@ export const uploadApi = {
   uploadArticleVideo: (file: File) =>
     postFile('/api/upload/article-video', file, 'video', 300000),
 
+  uploadProjectVideo: (file: File) =>
+    postFile('/api/upload/project-video', file, 'video', 300000),
+
   uploadCategoryImage: (file: File) =>
     postFile('/api/upload/category', file, 'image'),
 

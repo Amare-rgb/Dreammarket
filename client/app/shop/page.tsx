@@ -1,7 +1,5 @@
-// app/shop/page.tsx
 import { Suspense } from "react";
 import Products from "@/components/shop/Products";
-
 export default function ProductsPage() {
   return (
     <Suspense

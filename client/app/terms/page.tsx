@@ -1,15 +1,12 @@
 "use client";
-
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
-
 interface Section {
   titleKey: string;
   titleFallback: string;
   bodyKey: string;
   bodyFallback: string;
 }
-
 const SECTIONS: Section[] = [
   {
     titleKey: "terms.s1_title",

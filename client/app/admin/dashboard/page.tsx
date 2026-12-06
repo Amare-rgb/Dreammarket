@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import axios, { AxiosError } from "axios";
 import { Download, RefreshCw, Package } from "lucide-react";
 import { hardNavigate } from "@/lib/navigation";
-import RestockRecommendations from "@/components/admin/RestockRecommendations";
+import RestockRecommendations from "@/components/location/RestockRecommendations";
 interface User {
   id: string;
   name: string;

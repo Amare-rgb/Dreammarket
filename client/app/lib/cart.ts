@@ -6,7 +6,6 @@ export interface CartItem {
   unitPrice: number;
   quantity: number;
 }
-
 const CART_STORAGE_KEY = "dream-more-cart";
 
 export function readCart(): CartItem[] {
@@ -34,7 +33,6 @@ export function readCart(): CartItem[] {
     return [];
   }
 }
-
 export function writeCart(items: CartItem[]): void {
   localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
   window.dispatchEvent(new Event("cart-change"));

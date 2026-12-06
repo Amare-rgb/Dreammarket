@@ -55,6 +55,7 @@ model User {
   rewardDispatches            RewardDispatch[]
   rewardTransactions          RewardTransaction[]
   paymentVerificationRequests PaymentVerificationRequest[]
+  savedProjects              SavedProject[]
   // Affiliate / referral code (used for commission crediting on paid orders)
   affiliateCode               String?                      @unique
 
@@ -860,4 +861,27 @@ model Settings {
   updatedAt DateTime @updatedAt
 
   @@map("settings")
+}
+
+// ============================================
+// SAVED PROJECTS (user code & video editor work)
+// ============================================
+model SavedProject {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // "code" | "video"
+  type      String
+  name      String
+  // Code text for type=code; JSON metadata (trim, notes) for type=video
+  content   String   @default("") @db.Text
+  // Uploaded video URL for type=video
+  fileUrl   String?
+  // Code language hint (javascript, python, ...)
+  language  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, type])
+  @@map("saved_projects")
 }

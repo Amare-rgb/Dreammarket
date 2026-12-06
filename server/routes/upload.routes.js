@@ -384,6 +384,46 @@ router.post('/article-video', requireAuth, requireAdmin, (req, res) => {
   });
 });
 
+router.post('/project-video', requireAuth, (req, res) => {
+  const uploader = buildUploader({
+    subfolder: 'projects/videos',
+    maxSizeMB: 200,
+    maxFiles: 1,
+    videos: true,
+  });
+  const mw = uploader.fields([
+    { name: 'video', maxCount: 1 },
+    { name: 'file', maxCount: 1 },
+  ]);
+
+  mw(req, res, (err) => {
+    const mErr = handleMulterErrors(err, res);
+    if (mErr) return;
+
+    const file = pickSingleFile(req);
+    if (!file) {
+      return res.status(400).json({
+        success: false,
+        error: 'No video uploaded (field "video" or "file").',
+        code: 'NO_FILE',
+      });
+    }
+
+    const url = fileToUrl(req, file);
+    const publicId = fileToPublicId(file);
+    return res.json({
+      success: true,
+      url,
+      secure_url: url,
+      publicId,
+      public_id: publicId,
+      fileName: file.originalname,
+      fileSize: file.size,
+      fileType: file.mimetype,
+    });
+  });
+});
+
 router.post('/product', requireAuth, requireAdmin, (req, res) => {
   const uploader = buildUploader({
     subfolder: 'products',

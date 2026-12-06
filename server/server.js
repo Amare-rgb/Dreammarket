@@ -156,6 +156,7 @@ const { publicRouter: mediaPublicRoutes, adminRouter: mediaAdminRoutes } = requi
 const reviewRewardRoutes = require('./routes/reviewReward.routes');
 const { router: paymentsRoutes, adminRouter: paymentsAdminRoutes } = require('./routes/payments.routes');
 const smartEditRoutes = require('./routes/smartEdit.routes');
+const projectsRoutes = require('./routes/projects.routes');
 const apiRouter = express.Router();
 apiRouter.use('/auth', authRoutes);
 apiRouter.use('/admin/dashboard', adminDashboardRoutes);
@@ -183,6 +184,7 @@ apiRouter.use('/admin/review-reward', reviewRewardRoutes);
 apiRouter.use('/payments', paymentsRoutes);
 apiRouter.use('/admin/payments', paymentsAdminRoutes);
 apiRouter.use('/admin/smart-edit', smartEditRoutes);
+apiRouter.use('/projects', projectsRoutes);
 const healthHandler = async (req, res) => {
   try {
     await prisma.$queryRaw`SELECT 1`;

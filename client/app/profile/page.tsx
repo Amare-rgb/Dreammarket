@@ -1,6 +1,4 @@
-// app/profile/page.tsx
 "use client";
-
 import React, { ChangeEvent, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";

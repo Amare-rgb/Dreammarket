@@ -5,7 +5,6 @@ export interface PublicSubcategory {
   slug: string;
   count: number;
 }
-
 export interface PublicCategory {
   id: string;
   name: string;
