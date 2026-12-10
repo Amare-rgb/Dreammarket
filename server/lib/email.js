@@ -4,7 +4,7 @@ const BRAND = {
   name: 'Dream More Affiliate Market',
   shortName: 'Dream More',
   tagline: 'Right work at right time',
-  supportEmail: process.env.SUPPORT_EMAIL || 'support@alemayehplastic.com',
+  supportEmail: process.env.SUPPORT_EMAIL || 'support@abayhub.com',
   website: stripSlash(process.env.FRONTEND_URL || 'http://localhost:3000'),
 };
 const escapeHtml = (value) =>

@@ -80,11 +80,11 @@ interface ApiErrorResponse { error: string; message?: string; }
 
 const defaultSettings: SettingsData = {
   siteName: "Dream More Affiliate Market", siteDescription: "Discover trusted products and great deals.",
-  adminEmail: "admin@alemayehplastic.com", adminPhone: "+251 993 132 122", address: "Bahir Dar, Ethiopia",
+  adminEmail: "admin@abayhub.com", adminPhone: "+251 918 074 808", address: "Bahir Dar, Ethiopia",
   timezone: "Africa/Addis_Ababa", dateFormat: "DD/MM/YYYY", storeName: "Dream More Affiliate Market",
-  storeEmail: "info@alemayehplastic.com", storePhone: "+251 993 132 122", storeAddress: "Bahir Dar, Ethiopia",
+  storeEmail: "support@abayhub.com", storePhone: "+251 918 074 808", storeAddress: "Bahir Dar, Ethiopia",
   currency: "ETB", taxRate: 15, twoFactorAuth: false, sessionTimeout: 60, logo: "",
-  contactEmail: "support@alemayehplastic.com", contactPhone: "+251 993 132 122", contactAddress: "Bahir Dar, Ethiopia",
+  contactEmail: "support@abayhub.com", contactPhone: "+251 918 074 808", contactAddress: "Bahir Dar, Ethiopia",
   contactHours: "Mon-Sat: 8:00 AM - 6:00 PM", enableContactForm: true, themeColor: "#F47822", darkMode: false,
   emailNotifications: true, orderNotifications: true, productNotifications: true, userNotifications: true,
   marketingEmails: false, storeLatitude: "", storeLongitude: "", deliveryBaseFee: 0, deliveryPerKmRate: 0,
@@ -337,8 +337,8 @@ const SettingsPage: React.FC = () => {
               <SettingSection title="General Settings" description="Basic information about your application">
                 <div><label className={LABEL}>Site Name <span className="text-red-500">*</span></label><input type="text" name="siteName" value={formData.siteName} onChange={handleChange} placeholder="Enter site name" className={INPUT} /></div>
                 <div><label className={LABEL}>Site Description</label><textarea name="siteDescription" value={formData.siteDescription} onChange={handleChange} placeholder="Enter site description" className={`${INPUT} min-h-[100px]`} /></div>
-                <div><label className={LABEL}>Admin Email <span className="text-red-500">*</span></label><input type="email" name="adminEmail" value={formData.adminEmail} onChange={handleChange} placeholder="admin@alemayehplastic.com" className={INPUT} /></div>
-                <div><label className={LABEL}>Admin Phone</label><input type="tel" name="adminPhone" value={formData.adminPhone} onChange={handleChange} placeholder="+251 993 132 122" className={INPUT} /></div>
+                <div><label className={LABEL}>Admin Email <span className="text-red-500">*</span></label><input type="email" name="adminEmail" value={formData.adminEmail} onChange={handleChange} placeholder="admin@abayhub.com" className={INPUT} /></div>
+                <div><label className={LABEL}>Admin Phone</label><input type="tel" name="adminPhone" value={formData.adminPhone} onChange={handleChange} placeholder="+251 918 074 808" className={INPUT} /></div>
                 <div><label className={LABEL}>Address</label><input type="text" name="address" value={formData.address} onChange={handleChange} placeholder="Enter business address" className={INPUT} /></div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div><label className={LABEL}>Timezone</label><select name="timezone" value={formData.timezone} onChange={handleChange} className={INPUT}>{timezones.map((tz) => <option key={tz} value={tz}>{tz.replace("/", " / ")}</option>)}</select></div>
@@ -353,8 +353,8 @@ const SettingsPage: React.FC = () => {
             <div className="space-y-6">
               <SettingSection title="Store Settings" description="Configure your store information and preferences">
                 <div><label className={LABEL}>Store Name <span className="text-red-500">*</span></label><input type="text" name="storeName" value={formData.storeName} onChange={handleChange} placeholder="Enter store name" className={INPUT} /></div>
-                <div><label className={LABEL}>Store Email <span className="text-red-500">*</span></label><input type="email" name="storeEmail" value={formData.storeEmail} onChange={handleChange} placeholder="info@alemayehplastic.com" className={INPUT} /></div>
-                <div><label className={LABEL}>Store Phone</label><input type="tel" name="storePhone" value={formData.storePhone} onChange={handleChange} placeholder="+251 993 132 122" className={INPUT} /></div>
+                <div><label className={LABEL}>Store Email <span className="text-red-500">*</span></label><input type="email" name="storeEmail" value={formData.storeEmail} onChange={handleChange} placeholder="support@abayhub.com" className={INPUT} /></div>
+                <div><label className={LABEL}>Store Phone</label><input type="tel" name="storePhone" value={formData.storePhone} onChange={handleChange} placeholder="+251 918 074 808" className={INPUT} /></div>
                 <div><label className={LABEL}>Store Address</label><input type="text" name="storeAddress" value={formData.storeAddress} onChange={handleChange} placeholder="Enter store address" className={INPUT} /></div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div><label className={LABEL}>Currency</label><select name="currency" value={formData.currency} onChange={handleChange} className={INPUT}>{currencies.map((c) => <option key={c} value={c}>{c}</option>)}</select></div>
@@ -368,8 +368,8 @@ const SettingsPage: React.FC = () => {
           {activeTab === "contact" && (
             <div className="space-y-6">
               <SettingSection title="Contact Information" description="Configure contact details for your website">
-                <div><label className={LABEL}>Contact Email <span className="text-red-500">*</span></label><div className="relative"><Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" /><input type="email" name="contactEmail" value={formData.contactEmail} onChange={handleChange} placeholder="support@alemayehplastic.com" className={`${INPUT} pl-10`} /></div></div>
-                <div><label className={LABEL}>Contact Phone</label><div className="relative"><Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" /><input type="tel" name="contactPhone" value={formData.contactPhone} onChange={handleChange} placeholder="+251 993 132 122" className={`${INPUT} pl-10`} /></div></div>
+                <div><label className={LABEL}>Contact Email <span className="text-red-500">*</span></label><div className="relative"><Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" /><input type="email" name="contactEmail" value={formData.contactEmail} onChange={handleChange} placeholder="support@abayhub.com" className={`${INPUT} pl-10`} /></div></div>
+                <div><label className={LABEL}>Contact Phone</label><div className="relative"><Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" /><input type="tel" name="contactPhone" value={formData.contactPhone} onChange={handleChange} placeholder="+251 918 074 808" className={`${INPUT} pl-10`} /></div></div>
                 <div><label className={LABEL}>Contact Address</label><div className="relative"><MapPin className="absolute left-3 top-3 w-4 h-4 text-gray-400" /><textarea name="contactAddress" value={formData.contactAddress} onChange={handleChange} rows={2} placeholder="Bahir Dar, Ethiopia" className={`${INPUT} pl-10`} /></div></div>
                 <div><label className={LABEL}>Business Hours</label><div className="relative"><Clock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" /><input type="text" name="contactHours" value={formData.contactHours} onChange={handleChange} placeholder="Mon-Sat: 8:00 AM - 6:00 PM" className={`${INPUT} pl-10`} /></div></div>
                 <div className="pt-4 border-t border-gray-200"><ToggleSwitch label="Enable Contact Form" description="Show contact form on the contact page" checked={formData.enableContactForm} onChange={() => handleToggle("enableContactForm")} /></div>

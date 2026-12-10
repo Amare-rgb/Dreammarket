@@ -20,7 +20,7 @@ const SECTIONS: Section[] = [
     titleFallback: "2. Account Registration & Security",
     bodyKey: "terms.s2_body",
     bodyFallback:
-      "You must provide accurate registration information and keep your password confidential. You are responsible for all activity under your account. Notify us immediately at support@dreammoredigitals.com if you suspect unauthorized access. We may suspend accounts that violate these terms.",
+      "You must provide accurate registration information and keep your password confidential. You are responsible for all activity under your account. Notify us immediately at support@abayhub.com if you suspect unauthorized access. We may suspend accounts that violate these terms.",
   },
   {
     titleKey: "terms.s3_title",
@@ -76,7 +76,7 @@ const SECTIONS: Section[] = [
     titleFallback: "10. Governing Law & Contact",
     bodyKey: "terms.s10_body",
     bodyFallback:
-      "These terms are governed by the laws of the Federal Democratic Republic of Ethiopia. Disputes will be resolved in the courts of Addis Ababa. Questions? Contact us at support@dreammoredigitals.com or +251 993 132 122.",
+      "These terms are governed by the laws of the Federal Democratic Republic of Ethiopia. Disputes will be resolved in the courts of Addis Ababa. Questions? Contact us at support@abayhub.com or +251 918 074 808.",
   },
 ];
 

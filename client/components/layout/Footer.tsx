@@ -7,8 +7,8 @@ import { usePathname } from "next/navigation";
 import { useSettings } from "@/hooks/useSettings";
 import { useLanguage } from "@/context/LanguageContext";
 
-const CONTACT_EMAIL = "suport@dreammoredigitals.com";
-const CONTACT_PHONE = "+251 993 132 122";
+const CONTACT_EMAIL = "support@abayhub.com";
+const CONTACT_PHONE = "+251 918 074 808";
 const DEFAULT_ADDRESS = "Bahir Dar, Ethiopia";
 const DEFAULT_SITE_NAME = "Dream More Affiliate Market";
 const DEFAULT_SITE_DESCRIPTION = "RIGHT WORK AT RIGHT TIME";

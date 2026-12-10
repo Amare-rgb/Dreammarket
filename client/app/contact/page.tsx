@@ -30,9 +30,9 @@ const MAP_PROVIDERS = [
 ];
 
 const CONTACT_INFO = {
-  email: "suport@dreammoredigitals.com",
-  phone: "+251 993 132 122",
-  whatsappUrl: "https://wa.me/251993132122",
+  email: "support@abayhub.com",
+  phone: "+251 918 074 808",
+  whatsappUrl: "https://wa.me/251918074808",
   telegramUrl: "https://t.me/Dreammore21",
   telegramHandle: "@Dreammore21",
   address: "signal mall 8th floor ,Bahirdar, Ethiopia",
@@ -217,7 +217,7 @@ export default function ContactPage() {
       icon: <Phone size={20} className="text-yellow-300" />,
       label: t("contact.phone_support", "Phone"),
       value: CONTACT_INFO.phone,
-      href: "tel:+251993132122",
+      href: "tel:+251918074808",
       external: false,
     },
     {

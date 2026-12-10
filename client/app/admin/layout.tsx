@@ -107,7 +107,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }, []);
 
   const unreadCount = NOTIFICATIONS.filter((n) => !n.read).length;
-  const adminUser: User = { id: user?.id ?? "", name: user?.name ?? "Admin User", email: user?.email ?? "admin@alemayehplastic.com", role: user?.role ?? "ADMIN" };
+  const adminUser: User = { id: user?.id ?? "", name: user?.name ?? "Admin User", email: user?.email ?? "admin@abayhub.com", role: user?.role ?? "ADMIN" };
 
   const handleLogout = (): void => {
     clearAuth();

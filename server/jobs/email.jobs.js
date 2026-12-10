@@ -8,7 +8,7 @@ const BRAND = {
   supportEmail:
     process.env.SUPPORT_EMAIL ||
     process.env.EMAIL_FROM ||
-    'support@alemayehplastic.com',
+    'support@abayhub.com',
   website:
     stripSlash(
       process.env.SITE_URL ||

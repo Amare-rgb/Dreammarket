@@ -62,7 +62,7 @@ const SECTIONS: Section[] = [
     titleFallback: "8. Your Rights",
     bodyKey: "privacy.s8_body",
     bodyFallback:
-      "You may access, correct, or delete your personal data, and opt out of marketing messages at any time. To exercise these rights, email support@dreammoredigitals.com. We will respond within a reasonable time.",
+      "You may access, correct, or delete your personal data, and opt out of marketing messages at any time. To exercise these rights, email support@abayhub.com. We will respond within a reasonable time.",
   },
   {
     titleKey: "privacy.s9_title",
@@ -76,7 +76,7 @@ const SECTIONS: Section[] = [
     titleFallback: "10. Changes & Contact",
     bodyKey: "privacy.s10_body",
     bodyFallback:
-      "We may update this policy from time to time; the latest version will always be on this page. Questions or concerns? Contact us at support@dreammoredigitals.com or +251 993 132 122.",
+      "We may update this policy from time to time; the latest version will always be on this page. Questions or concerns? Contact us at support@abayhub.com or +251 918 074 808.",
   },
 ];
 

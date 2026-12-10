@@ -129,8 +129,8 @@ ${this.products
   .join("\n")}
 
 **Contact Information:**
-- Email: support@alemayehplastic.com
-- Phone: +251 993 132 122
+- Email: support@abayhub.com
+- Phone: +251 918 074 808
 - Hours: Mon-Sat 8AM - 6PM EAT (East Africa Time)
 
 Generate helpful, friendly, and accurate responses to user queries.`;
@@ -745,8 +745,8 @@ Generate helpful, friendly, and accurate responses to user queries.`;
   getContactResponse() {
     return (
       `📞 **Contact Dream More Affiliate Market**\n\n` +
-      `📧 Email: support@alemayehplastic.com\n` +
-      `📱 Phone: +251 993 132 122\n` +
+      `📧 Email: support@abayhub.com\n` +
+      `📱 Phone: +251 918 074 808\n` +
       `🕐 Hours: Mon-Sat 8AM - 6PM EAT (East Africa Time)\n` +
       `📍 Location: Bahir Dar, Ethiopia\n\n` +
       `How can we assist you today? 🤝`

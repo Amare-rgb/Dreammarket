@@ -52,7 +52,7 @@ export interface Product {
   rewards?: ProductReward[];
 }
 
-const BUSINESS_PHONE = "+251 993 132 122";
+const BUSINESS_PHONE = "+251 918 074 808";
 const BUSINESS_PHONE_TEL = BUSINESS_PHONE.replace(/\s/g, "");
 
 function formatMoney(amount: number, currency: string): string {
