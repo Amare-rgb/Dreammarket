@@ -1,69 +1,39 @@
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 const { PrismaClient } = require('@prisma/client');
+const bcrypt = require('bcryptjs');
+
 const prisma = new PrismaClient();
-const ARTICLE_CATEGORIES = [
-  { name: 'General', slug: 'general' },
-  { name: 'News', slug: 'news' },
-  { name: 'Announcements', slug: 'announcements' },
-  { name: 'Guides', slug: 'guides' },
-  { name: 'Tips', slug: 'tips' },
-  { name: 'Events', slug: 'events' },
-];
+
+const ADMIN_EMAIL = 'afilatadmin21@gmail.com';
+const ADMIN_PASSWORD = 'Afilat@1920';
+
 async function main() {
-  console.log('🌱 Seeding Dream More Affiliate Market...\n');
-  for (const cat of ARTICLE_CATEGORIES) {
-    await prisma.articleCategory.upsert({
-      where: { slug: cat.slug },
-      update: {},
-      create: cat,
-    });
-  }
-  console.log(`✅ Article categories ready: ${ARTICLE_CATEGORIES.length}\n`);
-  await prisma.settings.upsert({
-    where: { id: 'default-settings' },
+  console.log('🔐 Creating/updating admin account in database...\n');
+
+  const hashedPassword = await bcrypt.hash(ADMIN_PASSWORD, 12);
+
+  const admin = await prisma.user.upsert({
+    where: { email: ADMIN_EMAIL },
     update: {
-      siteName: 'Dream More Affiliate Market',
-      siteDescription: 'Discover trusted products and great deals.',
-      storeName: 'Dream More Affiliate Market',
-      currency: 'ETB',
-      taxRate: 15,
-      themeColor: '#F47822',
+      name: 'Admin',
+      password: hashedPassword,
+      role: 'ADMIN',
     },
     create: {
-      id: 'default-settings',
-      siteName: 'Dream More Affiliate Market',
-      siteDescription: 'Discover trusted products and great deals.',
-      adminEmail: 'support@abayhub.com',
-      adminPhone: '+251 918 074 808',
-      address: 'Gondar, Ethiopia',
-      storeName: 'Dream More Affiliate Market',
-      storeEmail: 'support@abayhub.com',
-      storePhone: '+251 918 074 808',
-      storeAddress: 'Gondar, Ethiopia',
-      currency: 'ETB',
-      taxRate: 15,
-      themeColor: '#F47822',
-      contactEmail: 'support@abayhub.com',
-      contactPhone: '+251 918 074 808',
-      contactAddress: 'Gondar, Ethiopia',
-      supportEmail: 'support@abayhub.com',
-      infoEmail: 'support@abayhub.com',
-      timezone: 'Africa/Addis_Ababa',
+      name: 'Admin',
+      email: ADMIN_EMAIL,
+      password: hashedPassword,
+      role: 'ADMIN',
     },
   });
-  console.log('✅ Default settings ready\n');
-  const articleCategoryCount = await prisma.articleCategory.count();
-  console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-  console.log('🎉 SEED COMPLETE!');
-  console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-  console.log(`   Article categories: ${articleCategoryCount}`);
-  console.log('   Settings:           Initialized');
-  console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+
+  console.log('✅ Admin account ready:', admin.email);
 }
+
 main()
   .catch((e) => {
-    console.error('❌ Seed error:', e);
+    console.error('❌ Admin seed error:', e);
     process.exit(1);
   })
   .finally(async () => {

@@ -2,6 +2,7 @@ const multer = require('multer');
 const fs = require('fs');
 const path = require('path');
 const { randomUUID } = require('crypto');
+const cloudinary = require('../lib/cloudinary');
 const UPLOAD_ROOT = path.resolve(__dirname, '..', 'uploads');
 const SUBFOLDERS = {
   image: 'products',
@@ -52,35 +53,48 @@ const fileFilter = (req, file, cb) => {
     );
   }
 };
-const localStorage = multer.diskStorage({
-  destination: (req, file, callback) => {
-    const subfolder = SUBFOLDERS[file.fieldname] || 'products';
-    const destination = path.resolve(UPLOAD_ROOT, subfolder);
-    fs.mkdir(destination, { recursive: true }, (error) =>
-      callback(error, destination)
-    );
-  },
-  filename: (req, file, callback) => {
-    const extensionByMimeType = {
-      'image/jpeg': '.jpg',
-      'image/jpg': '.jpg',
-      'image/png': '.png',
-      'image/webp': '.webp',
-      'image/gif': '.gif',
-      'image/avif': '.avif',
-      'image/svg+xml': '.svg',
-      'application/pdf': '.pdf',
-    };
-    const safeExtension =
-      extensionByMimeType[file.mimetype] ||
-      path.extname(file.originalname).toLowerCase();
-    callback(null, `${randomUUID()}${safeExtension}`);
-  },
-});
-const attachUrls = (req, res, next) => {
-  const addUrl = (file) => {
+const EXT_BY_MIME = {
+  'image/jpeg': '.jpg',
+  'image/jpg': '.jpg',
+  'image/png': '.png',
+  'image/webp': '.webp',
+  'image/gif': '.gif',
+  'image/avif': '.avif',
+  'image/svg+xml': '.svg',
+  'application/pdf': '.pdf',
+};
+const memoryStorage = multer.memoryStorage();
+const attachUrls = async (req, res, next) => {
+  const useCloudinary = cloudinary.isConfigured();
+  const processFile = async (file) => {
     if (!file) return null;
-    const relativePath = path.relative(UPLOAD_ROOT, file.path);
+    const subfolder = SUBFOLDERS[file.fieldname] || 'products';
+    if (useCloudinary) {
+      const result = await cloudinary.uploadBuffer(file.buffer, {
+        folder: `dreammar/${subfolder}`,
+        filename: file.originalname,
+        mimetype: file.mimetype,
+      });
+      if (result) {
+        file.url = result.url;
+        file.location = result.url;
+        file.secure_url = result.url;
+        file.public_id = result.publicId;
+        return null;
+      }
+    }
+    // Fallback: save to local disk (development without Cloudinary env)
+    const extension =
+      EXT_BY_MIME[file.mimetype] ||
+      path.extname(file.originalname || '').toLowerCase() ||
+      '';
+    const filename = `${randomUUID()}${extension}`;
+    const destination = path.resolve(UPLOAD_ROOT, subfolder);
+    const filePath = path.join(destination, filename);
+    await fs.promises.mkdir(destination, { recursive: true });
+    await fs.promises.writeFile(filePath, file.buffer);
+    file.path = filePath;
+    const relativePath = path.relative(UPLOAD_ROOT, filePath);
     if (relativePath.startsWith('..') || path.isAbsolute(relativePath)) {
       return new Error('Uploaded file is outside the local uploads folder');
     }
@@ -96,20 +110,24 @@ const attachUrls = (req, res, next) => {
     file.public_id = publicId;
     return null;
   };
-  let error = req.file ? addUrl(req.file) : null;
-  if (Array.isArray(req.files)) {
-    for (const file of req.files) {
-      error = error || addUrl(file);
-    }
-  } else if (req.files && typeof req.files === 'object') {
-    for (const files of Object.values(req.files)) {
-      if (!Array.isArray(files)) continue;
-      for (const file of files) {
-        error = error || addUrl(file);
+  try {
+    let error = req.file ? await processFile(req.file) : null;
+    if (Array.isArray(req.files)) {
+      for (const file of req.files) {
+        error = error || (await processFile(file));
+      }
+    } else if (req.files && typeof req.files === 'object') {
+      for (const files of Object.values(req.files)) {
+        if (!Array.isArray(files)) continue;
+        for (const file of files) {
+          error = error || (await processFile(file));
+        }
       }
     }
+    next(error || undefined);
+  } catch (err) {
+    next(err);
   }
-  next(error || undefined);
 };
 const withStorage = (multerMiddleware) => (req, res, next) => {
   multerMiddleware(req, res, (err) => {
@@ -118,7 +136,7 @@ const withStorage = (multerMiddleware) => (req, res, next) => {
   });
 };
 const single = multer({
-  storage: localStorage,
+  storage: memoryStorage,
   limits: {
     fileSize: 10 * 1024 * 1024, 
     files: 1,
@@ -126,7 +144,7 @@ const single = multer({
   fileFilter,
 });
 const multiple = multer({
-  storage: localStorage,
+  storage: memoryStorage,
   limits: {
     fileSize: 10 * 1024 * 1024, 
     files: 10,

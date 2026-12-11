@@ -4,6 +4,7 @@ const multer = require('multer');
 const fs = require('fs');
 const path = require('path');
 const { randomUUID } = require('crypto');
+const cloudinary = require('../lib/cloudinary');
 const { requireAuth, requireAdmin } = require('../middleware/auth');
 
 const UPLOAD_ROOT = path.resolve(__dirname, '..', 'uploads');
@@ -88,6 +89,7 @@ function buildStorage(subfolder) {
         EXT_BY_MIME[file.mimetype] ||
         path.extname(file.originalname || '').toLowerCase() ||
         '';
+      file.cloudinaryFolder = subfolder;
       callback(null, `${randomUUID()}${ext}`);
     },
   });
@@ -171,6 +173,25 @@ function fileToPublicId(file) {
   return relativePath.split(path.sep).join('/');
 }
 
+// Upload the temp file to Cloudinary (deleting the temp file) when
+// configured; otherwise fall back to the local /uploads URL.
+async function resolveFile(req, file) {
+  if (cloudinary.isConfigured()) {
+    try {
+      const result = await cloudinary.uploadFile(
+        file,
+        `dreammar/${file.cloudinaryFolder || 'uploads'}`
+      );
+      if (result) {
+        return { url: result.url, publicId: result.publicId };
+      }
+    } catch (err) {
+      console.error('Cloudinary upload failed, using local fallback:', err.message);
+    }
+  }
+  return { url: fileToUrl(req, file), publicId: fileToPublicId(file) };
+}
+
 function handleMulterErrors(err, res) {
   if (!err) return null;
 
@@ -237,7 +258,7 @@ router.post('/product-image', requireAuth, requireAdmin, (req, res) => {
     { name: 'file', maxCount: 1 },
   ]);
 
-  mw(req, res, (err) => {
+  mw(req, res, async (err) => {
     const mErr = handleMulterErrors(err, res);
     if (mErr) return;
 
@@ -250,8 +271,7 @@ router.post('/product-image', requireAuth, requireAdmin, (req, res) => {
       });
     }
 
-    const url = fileToUrl(req, file);
-    const publicId = fileToPublicId(file);
+    const { url, publicId } = await resolveFile(req, file);
     return res.json({
       success: true,
       url,
@@ -274,7 +294,7 @@ router.post('/product-image/multiple', requireAuth, requireAdmin, (req, res) => 
   });
   const mw = uploader.array('images', 10);
 
-  mw(req, res, (err) => {
+  mw(req, res, async (err) => {
     const mErr = handleMulterErrors(err, res);
     if (mErr) return;
 
@@ -287,19 +307,20 @@ router.post('/product-image/multiple', requireAuth, requireAdmin, (req, res) => 
       });
     }
 
-    const results = files.map((f) => {
-      const url = fileToUrl(req, f);
-      const publicId = fileToPublicId(f);
-      return {
-        url,
-        secure_url: url,
-        publicId,
-        public_id: publicId,
-        fileName: f.originalname,
-        fileSize: f.size,
-        fileType: f.mimetype,
-      };
-    });
+    const results = await Promise.all(
+      files.map(async (f) => {
+        const { url, publicId } = await resolveFile(req, f);
+        return {
+          url,
+          secure_url: url,
+          publicId,
+          public_id: publicId,
+          fileName: f.originalname,
+          fileSize: f.size,
+          fileType: f.mimetype,
+        };
+      })
+    );
 
     return res.json({ success: true, files: results });
   });
@@ -316,7 +337,7 @@ router.post('/product-video', requireAuth, requireAdmin, (req, res) => {
     { name: 'file', maxCount: 1 },
   ]);
 
-  mw(req, res, (err) => {
+  mw(req, res, async (err) => {
     const mErr = handleMulterErrors(err, res);
     if (mErr) return;
 
@@ -329,8 +350,7 @@ router.post('/product-video', requireAuth, requireAdmin, (req, res) => {
       });
     }
 
-    const url = fileToUrl(req, file);
-    const publicId = fileToPublicId(file);
+    const { url, publicId } = await resolveFile(req, file);
     return res.json({
       success: true,
       url,
@@ -356,7 +376,7 @@ router.post('/article-video', requireAuth, requireAdmin, (req, res) => {
     { name: 'file', maxCount: 1 },
   ]);
 
-  mw(req, res, (err) => {
+  mw(req, res, async (err) => {
     const mErr = handleMulterErrors(err, res);
     if (mErr) return;
 
@@ -369,8 +389,7 @@ router.post('/article-video', requireAuth, requireAdmin, (req, res) => {
       });
     }
 
-    const url = fileToUrl(req, file);
-    const publicId = fileToPublicId(file);
+    const { url, publicId } = await resolveFile(req, file);
     return res.json({
       success: true,
       url,
@@ -396,7 +415,7 @@ router.post('/project-video', requireAuth, (req, res) => {
     { name: 'file', maxCount: 1 },
   ]);
 
-  mw(req, res, (err) => {
+  mw(req, res, async (err) => {
     const mErr = handleMulterErrors(err, res);
     if (mErr) return;
 
@@ -409,8 +428,7 @@ router.post('/project-video', requireAuth, (req, res) => {
       });
     }
 
-    const url = fileToUrl(req, file);
-    const publicId = fileToPublicId(file);
+    const { url, publicId } = await resolveFile(req, file);
     return res.json({
       success: true,
       url,
@@ -436,7 +454,7 @@ router.post('/product', requireAuth, requireAdmin, (req, res) => {
     { name: 'image', maxCount: 1 },
   ]);
 
-  mw(req, res, (err) => {
+  mw(req, res, async (err) => {
     const mErr = handleMulterErrors(err, res);
     if (mErr) return;
 
@@ -449,8 +467,7 @@ router.post('/product', requireAuth, requireAdmin, (req, res) => {
       });
     }
 
-    const url = fileToUrl(req, file);
-    const publicId = fileToPublicId(file);
+    const { url, publicId } = await resolveFile(req, file);
     return res.json({
       success: true,
       url,
@@ -473,7 +490,7 @@ router.post('/products', requireAuth, requireAdmin, (req, res) => {
   });
   const mw = uploader.array('files', 10);
 
-  mw(req, res, (err) => {
+  mw(req, res, async (err) => {
     const mErr = handleMulterErrors(err, res);
     if (mErr) return;
 
@@ -486,19 +503,20 @@ router.post('/products', requireAuth, requireAdmin, (req, res) => {
       });
     }
 
-    const results = files.map((f) => {
-      const url = fileToUrl(req, f);
-      const publicId = fileToPublicId(f);
-      return {
-        url,
-        secure_url: url,
-        publicId,
-        public_id: publicId,
-        fileName: f.originalname,
-        fileSize: f.size,
-        fileType: f.mimetype,
-      };
-    });
+    const results = await Promise.all(
+      files.map(async (f) => {
+        const { url, publicId } = await resolveFile(req, f);
+        return {
+          url,
+          secure_url: url,
+          publicId,
+          public_id: publicId,
+          fileName: f.originalname,
+          fileSize: f.size,
+          fileType: f.mimetype,
+        };
+      })
+    );
 
     return res.json({ success: true, files: results });
   });
@@ -520,8 +538,7 @@ router.post('/', requireAuth, (req, res) => {
     }
 
     const isAvatar = file.fieldname === 'avatar';
-    const url = fileToUrl(req, file);
-    const publicId = fileToPublicId(file);
+    const { url, publicId } = await resolveFile(req, file);
 
     return res.json({
       success: true,
@@ -552,7 +569,7 @@ router.post('/avatar', requireAuth, (req, res) => {
     { name: 'image', maxCount: 1 },
   ]);
 
-  mw(req, res, (err) => {
+  mw(req, res, async (err) => {
     const mErr = handleMulterErrors(err, res);
     if (mErr) return;
 
@@ -565,8 +582,7 @@ router.post('/avatar', requireAuth, (req, res) => {
       });
     }
 
-    const url = fileToUrl(req, file);
-    const publicId = fileToPublicId(file);
+    const { url, publicId } = await resolveFile(req, file);
     return res.json({
       success: true,
       url,
@@ -590,7 +606,7 @@ function makeFolderRoute(folder) {
       { name: 'image', maxCount: 1 },
     ]);
 
-    mw(req, res, (err) => {
+    mw(req, res, async (err) => {
       const mErr = handleMulterErrors(err, res);
       if (mErr) return;
 
@@ -603,8 +619,7 @@ function makeFolderRoute(folder) {
         });
       }
 
-      const url = fileToUrl(req, file);
-      const publicId = fileToPublicId(file);
+      const { url, publicId } = await resolveFile(req, file);
       return res.json({
         success: true,
         url,
@@ -634,7 +649,7 @@ router.post('/feedback', requireAuth, (req, res) => {
     { name: 'file', maxCount: 1 },
   ]);
 
-  mw(req, res, (err) => {
+  mw(req, res, async (err) => {
     const mErr = handleMulterErrors(err, res);
     if (mErr) return;
 
@@ -647,8 +662,7 @@ router.post('/feedback', requireAuth, (req, res) => {
       });
     }
 
-    const url = fileToUrl(req, file);
-    const publicId = fileToPublicId(file);
+    const { url, publicId } = await resolveFile(req, file);
     return res.json({
       success: true,
       url,
@@ -673,7 +687,7 @@ router.post('/comment-pdf', requireAuth, (req, res) => {
     { name: 'pdf', maxCount: 1 },
   ]);
 
-  mw(req, res, (err) => {
+  mw(req, res, async (err) => {
     const mErr = handleMulterErrors(err, res);
     if (mErr) return;
 
@@ -693,8 +707,7 @@ router.post('/comment-pdf', requireAuth, (req, res) => {
       });
     }
 
-    const url = fileToUrl(req, file);
-    const publicId = fileToPublicId(file);
+    const { url, publicId } = await resolveFile(req, file);
     return res.json({
       success: true,
       url,
@@ -723,7 +736,7 @@ router.post('/payment', requireAuth, (req, res) => {
     { name: 'image', maxCount: 1 },
   ]);
 
-  mw(req, res, (err) => {
+  mw(req, res, async (err) => {
     const mErr = handleMulterErrors(err, res);
     if (mErr) return;
 
@@ -736,8 +749,7 @@ router.post('/payment', requireAuth, (req, res) => {
       });
     }
 
-    const url = fileToUrl(req, file);
-    const publicId = fileToPublicId(file);
+    const { url, publicId } = await resolveFile(req, file);
     return res.json({
       success: true,
       url,
@@ -751,7 +763,7 @@ router.post('/payment', requireAuth, (req, res) => {
   });
 });
 router.post('/pdf', requireAuth, requireAdmin, (req, res) => {
-  singlePdf(req, res, (err) => {
+  singlePdf(req, res, async (err) => {
     const mErr = handleMulterErrors(err, res);
     if (mErr) return;
 
@@ -763,8 +775,7 @@ router.post('/pdf', requireAuth, requireAdmin, (req, res) => {
       });
     }
 
-    const url = fileToUrl(req, req.file);
-    const publicId = fileToPublicId(req.file);
+    const { url, publicId } = await resolveFile(req, req.file);
     return res.json({
       success: true,
       url,
@@ -795,6 +806,13 @@ router.delete('/:publicId(*)', requireAuth, requireAdmin, async (req, res) => {
         error: 'Invalid file path',
         code: 'INVALID_FILE_PATH',
       });
+    }
+
+    if (cloudinary.isConfigured()) {
+      const result = await cloudinary.destroy(publicId);
+      if (result.success) {
+        return res.json({ success: true, message: 'File deleted successfully' });
+      }
     }
 
     try {

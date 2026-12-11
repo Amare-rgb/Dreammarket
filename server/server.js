@@ -8,22 +8,27 @@ const express = require('express');
 const cors = require('cors');
 const http = require('http');
 const prisma = require('./lib/prisma');
+const cloudinary = require('./lib/cloudinary');
 const { startRestockScheduler } = require('./lib/restock');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 const isProd = process.env.NODE_ENV === 'production';
 
-const platformName = 'dreamhost';
+const platformName = 'abayhub';
 const isServerless = false;
 
 app.set('trust proxy', 1);
 const PRODUCTION_FRONTEND_ORIGINS = [
+  'https://abayhub.com',
+  'https://www.abayhub.com',
   'https://dreamhost.com',
   'https://www.dreamhost.com',
 ];
 
 const PRODUCTION_BACKEND_ORIGINS = [
+  'https://api.abayhub.com',
+  'https://abayhub.com',
   'https://api.dreamhost.com',
   'https://dreamhost.com',
 ];
@@ -195,7 +200,7 @@ const healthHandler = async (req, res) => {
       timestamp: new Date().toISOString(),
       environment: process.env.NODE_ENV || 'development',
       platform: platformName,
-      storage: 'local',
+      storage: cloudinary.isConfigured() ? 'cloudinary' : 'local',
       database: {
         connected: true,
         provider: 'postgresql-local',
@@ -222,11 +227,11 @@ app.get('/healthz', (req, res) => {
 app.use('/api', apiRouter);
 const rootInfo = (req, res) => {
   res.json({
-    name: 'DreamHost API Server',
+    name: 'AbayHub API Server',
     version: '1.0.0',
     status: 'Running',
     platform: platformName,
-    storage: 'local',
+    storage: cloudinary.isConfigured() ? 'cloudinary' : 'local',
     database: 'postgresql-local',
     endpoints: {
       auth: '/api/auth',
