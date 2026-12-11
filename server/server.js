@@ -404,8 +404,10 @@ if (!isServerless) {
         });
     });
     server.listen(PORT, '0.0.0.0', () => {
-      const backendUrl = process.env.BACKEND_URL || `http://localhost:${PORT}`;
-      console.log('\n🏭 DreamHost Server running on ' + backendUrl);
+      const backendUrl =
+        process.env.BACKEND_URL ||
+        (isProd ? 'https://api.abayhub.com' : `http://localhost:${PORT}`);
+      console.log('\n🏭 AbayHub Server running on ' + backendUrl);
       console.log('🌍 Environment: ' + (process.env.NODE_ENV || 'development'));
       console.log('🚆 Platform: ' + platformName);
       console.log('💾 Database: ' + (dbConnected ? 'Local PostgreSQL Connected ✅' : 'Not Connected ❌'));
