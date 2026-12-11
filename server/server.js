@@ -18,6 +18,26 @@ const isProd = process.env.NODE_ENV === 'production';
 const platformName = 'abayhub';
 const isServerless = false;
 
+const isNeonDb =
+  typeof process.env.DATABASE_URL === 'string' &&
+  process.env.DATABASE_URL.includes('neon.tech');
+
+const dbProviderLabel = isNeonDb
+  ? 'neon-postgresql'
+  : isProd
+    ? 'postgresql-live'
+    : 'postgresql-local';
+
+const dbHostLabel = (() => {
+  if (process.env.DB_HOST) return process.env.DB_HOST;
+  if (!process.env.DATABASE_URL) return isProd ? 'remote' : 'localhost';
+  try {
+    return new URL(process.env.DATABASE_URL).hostname || (isProd ? 'remote' : 'localhost');
+  } catch {
+    return isProd ? 'remote' : 'localhost';
+  }
+})();
+
 app.set('trust proxy', 1);
 const PRODUCTION_FRONTEND_ORIGINS = [
   'https://abayhub.com',
@@ -32,6 +52,7 @@ const PRODUCTION_BACKEND_ORIGINS = [
   'https://api.dreamhost.com',
   'https://dreamhost.com',
 ];
+
 app.use((req, res, next) => {
   const i = req.url.indexOf('?');
   const p = i === -1 ? req.url : req.url.slice(0, i);
@@ -68,26 +89,29 @@ const allowedOrigins = new Set(
   [
     ...PRODUCTION_FRONTEND_ORIGINS,
     ...PRODUCTION_BACKEND_ORIGINS,
-
     process.env.CLIENT_URL,
     process.env.FRONTEND_URL,
     process.env.NEXT_PUBLIC_SITE_URL,
     process.env.VITE_API_URL,
     process.env.URL,
     process.env.DEPLOY_PRIME_URL,
-    'http://localhost:3000',
-    'http://localhost:3001',
-    'http://localhost:5173',
-    'http://localhost:5174',
-    'http://localhost:8888',
-    'http://127.0.0.1:3000',
-    'http://127.0.0.1:5173',
-
+    ...(isProd
+      ? []
+      : [
+          'http://localhost:3000',
+          'http://localhost:3001',
+          'http://localhost:5173',
+          'http://localhost:5174',
+          'http://localhost:8888',
+          'http://127.0.0.1:3000',
+          'http://127.0.0.1:5173',
+        ]),
     ...extraOrigins,
   ]
     .filter(Boolean)
     .map(stripSlash)
 );
+
 const CUSTOM_DOMAIN_REGEX = /^https?:\/\/([a-z0-9-]+\.)+[a-z]{2,}$/i;
 const NGROK_REGEX = /^https?:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.ngrok(-free)?\.(io|app|dev)$/i;
 const LAN_REGEX = /^https?:\/\/(localhost|127\.0\.0\.1|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)(:\d+)?$/;
@@ -95,7 +119,7 @@ const LAN_REGEX = /^https?:\/\/(localhost|127\.0\.0\.1|10\.\d+\.\d+\.\d+|192\.16
 const ALLOW_ANY_DOMAIN = process.env.CORS_ALLOW_ANY_DOMAIN !== 'false';
 
 function isOriginAllowed(origin) {
-  if (!origin) return true; 
+  if (!origin) return true;
 
   const cleaned = stripSlash(origin);
   if (allowedOrigins.has(cleaned)) return true;
@@ -139,6 +163,7 @@ app.use(cors(corsOptions));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
 const authRoutes = require('./routes/auth.routes');
 const adminRoutes = require('./routes/admin.routes');
 const adminDashboardRoutes = require('./routes/admin.dashboard');
@@ -162,6 +187,7 @@ const reviewRewardRoutes = require('./routes/reviewReward.routes');
 const { router: paymentsRoutes, adminRouter: paymentsAdminRoutes } = require('./routes/payments.routes');
 const smartEditRoutes = require('./routes/smartEdit.routes');
 const projectsRoutes = require('./routes/projects.routes');
+
 const apiRouter = express.Router();
 apiRouter.use('/auth', authRoutes);
 apiRouter.use('/admin/dashboard', adminDashboardRoutes);
@@ -190,6 +216,7 @@ apiRouter.use('/payments', paymentsRoutes);
 apiRouter.use('/admin/payments', paymentsAdminRoutes);
 apiRouter.use('/admin/smart-edit', smartEditRoutes);
 apiRouter.use('/projects', projectsRoutes);
+
 const healthHandler = async (req, res) => {
   try {
     await prisma.$queryRaw`SELECT 1`;
@@ -203,8 +230,8 @@ const healthHandler = async (req, res) => {
       storage: cloudinary.isConfigured() ? 'cloudinary' : 'local',
       database: {
         connected: true,
-        provider: 'postgresql-local',
-        host: process.env.DB_HOST || 'localhost',
+        provider: dbProviderLabel,
+        host: dbHostLabel,
         userCount,
       },
     });
@@ -225,6 +252,7 @@ app.get('/healthz', (req, res) => {
 });
 
 app.use('/api', apiRouter);
+
 const rootInfo = (req, res) => {
   res.json({
     name: 'AbayHub API Server',
@@ -232,7 +260,7 @@ const rootInfo = (req, res) => {
     status: 'Running',
     platform: platformName,
     storage: cloudinary.isConfigured() ? 'cloudinary' : 'local',
-    database: 'postgresql-local',
+    database: dbProviderLabel,
     endpoints: {
       auth: '/api/auth',
       admin: '/api/admin',
@@ -251,8 +279,10 @@ const rootInfo = (req, res) => {
     },
   });
 };
+
 app.get('/', rootInfo);
 app.get('/api', rootInfo);
+
 app.use((req, res) => {
   const url = req.originalUrl || '';
   const isScannerProbe =
@@ -272,6 +302,7 @@ app.use((req, res) => {
     method: req.method,
   });
 });
+
 app.use((err, req, res, next) => {
   console.error('❌ Global error handler:', err);
   if (res.headersSent) return next(err);
@@ -299,6 +330,7 @@ app.use((err, req, res, next) => {
     message: process.env.NODE_ENV === 'development' ? err.message : undefined,
   });
 });
+
 process.on('unhandledRejection', (reason) => {
   console.error('❌ Unhandled Promise Rejection:', reason);
 });
@@ -306,6 +338,7 @@ process.on('uncaughtException', (err) => {
   console.error('❌ Uncaught Exception:', err);
   process.exit(1);
 });
+
 if (!isServerless) {
   let server;
 
@@ -317,7 +350,7 @@ if (!isServerless) {
         console.log('✅ HTTP server closed');
       }
       await prisma.$disconnect();
-      console.log('✅ Local PostgreSQL disconnected');
+      console.log('✅ PostgreSQL disconnected');
       process.exit(0);
     } catch (err) {
       console.error('❌ Error during shutdown:', err);
@@ -358,7 +391,7 @@ if (!isServerless) {
 
     if (backendAlreadyRunning) {
       console.log(
-        `✅ DreamMore backend is already healthy on port ${PORT}; reusing the running server. Stop its original process before restarting it.`
+        `✅ AbayHub backend is already healthy on port ${PORT}; reusing the running server. Stop its original process before restarting it.`
       );
       return;
     }
@@ -368,7 +401,7 @@ if (!isServerless) {
       await prisma.$connect();
       dbConnected = true;
       const userCount = await prisma.user.count();
-      console.log(`✅ Local PostgreSQL connected (${userCount} users)`);
+      console.log(`✅ PostgreSQL connected (${userCount} users)`);
 
       const adminUser = await prisma.user.findFirst({ where: { role: 'ADMIN' } });
       console.log(
@@ -377,8 +410,8 @@ if (!isServerless) {
           : '⚠️ No admin user found. Run: npx prisma db seed'
       );
     } catch (error) {
-      console.error('❌ Local PostgreSQL connection failed:', error.message);
-      console.error('Check DATABASE_URL in .env (e.g. postgresql://user:pass@localhost:5432/dbname)');
+      console.error('❌ PostgreSQL connection failed:', error.message);
+      console.error('Check DATABASE_URL in .env (e.g. your PostgreSQL / Neon connection string)');
     }
 
     server = http.createServer(app);
@@ -403,6 +436,7 @@ if (!isServerless) {
           process.exitCode = portAlreadyInUse ? 0 : 1;
         });
     });
+
     server.listen(PORT, '0.0.0.0', () => {
       const backendUrl =
         process.env.BACKEND_URL ||
@@ -410,7 +444,7 @@ if (!isServerless) {
       console.log('\n🏭 AbayHub Server running on ' + backendUrl);
       console.log('🌍 Environment: ' + (process.env.NODE_ENV || 'development'));
       console.log('🚆 Platform: ' + platformName);
-      console.log('💾 Database: ' + (dbConnected ? 'Local PostgreSQL Connected ✅' : 'Not Connected ❌'));
+      console.log('💾 Database: ' + (dbConnected ? 'PostgreSQL Connected ✅' : 'Not Connected ❌'));
       console.log('🔓 Allowed origins:');
       allowedOrigins.forEach((o) => console.log('   • ' + o));
       startRestockScheduler();
