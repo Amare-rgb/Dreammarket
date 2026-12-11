@@ -5,7 +5,7 @@ const BRAND = {
   shortName: 'Dream More',
   tagline: 'Right work at right time',
   supportEmail: process.env.SUPPORT_EMAIL || 'support@abayhub.com',
-  website: stripSlash(process.env.FRONTEND_URL || 'http://localhost:3000'),
+  website: stripSlash(process.env.FRONTEND_URL || 'https://abayhub.com'),
 };
 const escapeHtml = (value) =>
   String(value == null ? '' : value)

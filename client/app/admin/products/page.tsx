@@ -10,7 +10,7 @@ import { Plus, Edit, Trash2, Eye, Search, Filter, ChevronDown, Package, RefreshC
 import ProductCreateModal from "./ProductCreateModal";
 import { hardNavigate } from "@/lib/navigation";
 
-const API_URL = (process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000").replace(/\/+$/, "");
+const API_URL = (process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.abayhub.com").replace(/\/+$/, "");
 
 function resolveImage(raw: unknown): string | null {
   if (typeof raw !== "string") return null;

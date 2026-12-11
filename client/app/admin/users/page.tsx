@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import axios, { AxiosError } from "axios";
 import { Users, Search, Filter, ChevronDown, Trash2, Eye, CheckCircle, XCircle, Mail, Phone, RefreshCw, Shield, ShieldCheck, AlertCircle, Info, X, User, Calendar } from "lucide-react";
 
-const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000").replace(/\/+$/, "");
+const API_URL = (process.env.NEXT_PUBLIC_API_URL || "https://api.abayhub.com").replace(/\/+$/, "");
 
 const api = axios.create({ baseURL: API_URL, headers: { "Content-Type": "application/json" }, withCredentials: true });
 

@@ -14,7 +14,7 @@ const PERIODS = ['LAST_7_DAYS', 'LAST_30_DAYS'];
 const NEWSLETTER_TYPES = ['edit-smarter', 'news', 'videos', 'articles', 'webinars'];
 
 const EDIT_SMARTER_BLUE = '#1d4ed8';
-const FRONTEND_URL = (process.env.FRONTEND_URL || 'http://localhost:3000').replace(/\/+$/, '');
+const FRONTEND_URL = (process.env.FRONTEND_URL || 'https://abayhub.com').replace(/\/+$/, '');
 
 const escapeHtml = (value) =>
   String(value == null ? '' : value)

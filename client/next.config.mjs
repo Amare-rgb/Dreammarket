@@ -14,7 +14,7 @@ const isProd = process.env.NODE_ENV === "production";
 //   • trim whitespace
 //   • remove trailing slashes
 //   • remove trailing "/api"
-const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000")
+const API_URL = (process.env.NEXT_PUBLIC_API_URL || "https://api.abayhub.com")
   .trim()
   .replace(/\/+$/, "")
   .replace(/\/api$/i, "");

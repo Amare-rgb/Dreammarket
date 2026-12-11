@@ -6,7 +6,7 @@ import Image from "next/image";
 import { Mail, Phone, Calendar, Edit2, Save, X, User, Shield, CheckCircle, AlertCircle } from "lucide-react";
 import axios, { AxiosError } from "axios";
 
-const API_URL = (process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000").replace(/\/+$/, "");
+const API_URL = (process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.abayhub.com").replace(/\/+$/, "");
 
 const resolveAvatar = (raw: unknown): string => {
   if (typeof raw !== "string") return "";

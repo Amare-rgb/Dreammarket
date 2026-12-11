@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Info, MessageSquare, Send, Smile, Trash2, User, X } from "lucide-react";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "https://api.abayhub.com";
 const EMOJIS = ["😊", "😂", "🤔", "👍", "👋", "🧴", "📦", "♻️", "💚", "❤️", "🔥", "✨", "🎉", "💪", "🙏", "😎"];
 const POSITION_MAP = {
   "bottom-right": "bottom-20 right-4 sm:right-6 md:right-8",

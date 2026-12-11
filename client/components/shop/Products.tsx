@@ -96,7 +96,7 @@ interface ApiProduct {
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_URL ||
   process.env.NEXT_PUBLIC_API_BASE_URL ||
-  "http://localhost:5000"
+  "https://api.abayhub.com"
 ).replace(/\/+$/, "");
 
 const DEFAULT_CURRENCY = "ETB";

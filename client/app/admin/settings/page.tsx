@@ -6,7 +6,7 @@ import axios, { AxiosError } from "axios";
 import { useSettings } from "@/hooks/useSettings";
 import { Settings, Save, CheckCircle, AlertCircle, Info, XCircle, Shield, Loader2, Store, Eye, EyeOff, Upload, Image as ImageIcon, Trash2, Mail, Phone, MapPin, Clock, Truck } from "lucide-react";
 
-const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000").replace(/\/+$/, "");
+const API_URL = (process.env.NEXT_PUBLIC_API_URL || "https://api.abayhub.com").replace(/\/+$/, "");
 const api = axios.create({ baseURL: API_URL, headers: { "Content-Type": "application/json" }, withCredentials: true });
 
 const getStoredToken = (): string | null => {

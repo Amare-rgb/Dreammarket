@@ -4,6 +4,7 @@ const slugify = require('slugify');
 const fs = require('fs');
 const path = require('path');
 const prisma = require('../lib/prisma');
+const cloudinary = require('../lib/cloudinary');
 const { requireAuth, requireAdmin, optionalAuth } = require('../middleware/auth');
 const UPLOAD_ROOT = path.resolve(__dirname, '..', 'uploads');
 function normalizePrices(rawPrices, fallbackPrice, fallbackCurrency = 'ETB') {
@@ -106,6 +107,23 @@ function getLocalUploadPath(url) {
   }
 }
 
+function getCloudinaryPublicId(url) {
+  try {
+    const u = new URL(url);
+    if (!u.hostname.endsWith('cloudinary.com')) return null;
+    const parts = u.pathname.split('/').filter(Boolean);
+    const uploadIdx = parts.indexOf('upload');
+    if (uploadIdx === -1) return null;
+    const rest = parts.slice(uploadIdx + 1);
+    if (rest[0] && /^v\d+$/.test(rest[0])) rest.shift();
+    if (!rest.length) return null;
+    rest[rest.length - 1] = rest[rest.length - 1].replace(/\.[a-zA-Z0-9]+$/, '');
+    return rest.join('/');
+  } catch {
+    return null;
+  }
+}
+
 async function deleteLocalImages(urls) {
   if (!Array.isArray(urls) || urls.length === 0) return;
   const filePaths = urls.map(getLocalUploadPath).filter(Boolean);
@@ -115,6 +133,17 @@ async function deleteLocalImages(urls) {
   for (const result of results) {
     if (result.status === 'rejected' && result.reason.code !== 'ENOENT') {
       console.warn('Local product image cleanup failed:', result.reason.message);
+    }
+  }
+  if (cloudinary.isConfigured()) {
+    const publicIds = urls.map(getCloudinaryPublicId).filter(Boolean);
+    const cloudResults = await Promise.allSettled(
+      publicIds.map((id) => cloudinary.destroy(id))
+    );
+    for (const result of cloudResults) {
+      if (result.status === 'rejected') {
+        console.warn('Cloudinary product image cleanup failed:', result.reason.message);
+      }
     }
   }
 }

@@ -48,7 +48,7 @@ interface StoredUser {
   avatar?: string | null;
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || "https://api.abayhub.com";
 const BRAND_TOP = "Dream More";
 const BRAND_BOTTOM = "Affiliate Market";
 const BRAND_ALT = "Dream More Affiliate Market";

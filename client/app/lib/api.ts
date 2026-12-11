@@ -5,7 +5,7 @@ import axios, {
 } from 'axios';
 import { hardNavigate } from '@/lib/navigation';
 const rawUrl =
-  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+  process.env.NEXT_PUBLIC_API_URL || 'https://api.abayhub.com';
 
 export const API_URL = rawUrl
   .trim()

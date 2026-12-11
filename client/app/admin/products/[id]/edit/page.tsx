@@ -9,7 +9,7 @@ import axios from "axios";
 import { ArrowLeft, Save, X, Package, AlertCircle, Image as ImageIcon, Upload, Trash2, CheckCircle, XCircle, Info, Weight, FolderPlus, Clock, Calendar, Plus, Video as VideoIcon, Ruler, Gift } from "lucide-react";
 import { uploadApi } from "@/lib/api";
 
-const API_URL = (process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000").replace(/\/+$/, "");
+const API_URL = (process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.abayhub.com").replace(/\/+$/, "");
 const TOKEN_KEYS = ["token", "authToken"] as const;
 const USER_KEYS = ["user"] as const;
 
