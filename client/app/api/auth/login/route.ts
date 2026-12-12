@@ -21,7 +21,7 @@ interface UserRow {
   phone: string | null;
   address: string | null;
   bio: string | null;
-  created_at: string;
+  createdAt: string;
 }
 
 function toClientUser(row: UserRow) {
@@ -34,7 +34,7 @@ function toClientUser(row: UserRow) {
     phone: row.phone ?? null,
     address: row.address ?? null,
     bio: row.bio ?? null,
-    createdAt: row.created_at,
+    createdAt: row.createdAt,
   };
 }
 
@@ -56,7 +56,7 @@ export async function POST(request: Request) {
     }
 
     const user = await queryOne<UserRow>(
-      "SELECT * FROM users WHERE email = ? LIMIT 1",
+      "SELECT * FROM users WHERE email = $1 LIMIT 1",
       [email]
     );
 

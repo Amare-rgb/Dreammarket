@@ -14,7 +14,7 @@ interface UserRow {
   phone: string | null;
   address: string | null;
   bio: string | null;
-  created_at: string;
+  createdAt: string;
 }
 
 export async function OPTIONS(request: Request) {
@@ -40,7 +40,7 @@ export async function GET(request: Request) {
     }
 
     const user = await queryOne<UserRow>(
-      "SELECT id, name, email, role, avatar, phone, address, bio, created_at FROM users WHERE id = ? LIMIT 1",
+      'SELECT id, name, email, role, avatar, phone, address, bio, "createdAt" FROM users WHERE id = $1 LIMIT 1',
       [payload.sub]
     );
 
@@ -63,7 +63,7 @@ export async function GET(request: Request) {
           phone: user.phone ?? null,
           address: user.address ?? null,
           bio: user.bio ?? null,
-          createdAt: user.created_at,
+          createdAt: user.createdAt,
         },
       },
       { request }

@@ -14,7 +14,9 @@ interface RegisterBody {
   phone?: string;
 }
 
-const ALLOWED_ROLES = new Set(["USER", "SELLER", "FARMER", "ADMIN"]);
+// The Prisma `Role` enum only allows USER and ADMIN. Public registration
+// always creates USER accounts — never trust a client-supplied role.
+const PUBLIC_ROLE = "USER";
 
 export async function OPTIONS(request: Request) {
   return optionsResponse(request);
@@ -26,7 +28,6 @@ export async function POST(request: Request) {
     const name = (body.name || "").trim();
     const email = (body.email || "").trim().toLowerCase();
     const password = body.password || "";
-    const role = (body.role || "USER").toUpperCase();
     const phone = (body.phone || "").trim() || null;
 
     if (!name || !email || !password) {
@@ -48,10 +49,10 @@ export async function POST(request: Request) {
       );
     }
 
-    const safeRole = ALLOWED_ROLES.has(role) ? role : "USER";
+    const safeRole = PUBLIC_ROLE;
 
     const existing = await queryOne<{ id: string }>(
-      "SELECT id FROM users WHERE email = ? LIMIT 1",
+      "SELECT id FROM users WHERE email = $1 LIMIT 1",
       [email]
     );
     if (existing) {
@@ -65,13 +66,13 @@ export async function POST(request: Request) {
     const id = crypto.randomUUID();
 
     await execute(
-      `INSERT INTO users (id, name, email, password, phone, role, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, NOW(), NOW())`,
+      `INSERT INTO users (id, name, email, password, phone, role, "createdAt", "updatedAt")
+       VALUES ($1, $2, $3, $4, $5, $6::"Role", NOW(), NOW())`,
       [id, name, email, hashedPassword, phone, safeRole]
     );
 
     const user = await queryOne<Record<string, unknown>>(
-      "SELECT id, name, email, role, avatar, phone, address, bio, created_at FROM users WHERE id = ? LIMIT 1",
+      'SELECT id, name, email, role, avatar, phone, address, bio, "createdAt" FROM users WHERE id = $1 LIMIT 1',
       [id]
     );
 
@@ -82,7 +83,7 @@ export async function POST(request: Request) {
         user: user
           ? {
               ...user,
-              createdAt: user.created_at,
+              createdAt: user.createdAt,
             }
           : { id, name, email, role: safeRole },
       },
