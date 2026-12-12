@@ -16,6 +16,12 @@ import toast from "react-hot-toast";
 import { useLanguage } from "@/context/LanguageContext";
 import { useSettings } from "@/hooks/useSettings";
 
+const API_BASE_URL = (
+  process.env.NEXT_PUBLIC_API_URL ||
+  process.env.NEXT_PUBLIC_API_BASE_URL ||
+  "https://api.abayhub.com"
+).replace(/\/+$/, "");
+
 const DEFAULT_MAP_URL =
   "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3939.9999!2d37.3861!3d11.5936!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x164b8c5e5e5e5e5e%3A0x1234567890abcdef!2sBahir%20Dar%2C%20Ethiopia!5e0!3m2!1sen!2s!4v1700000000000";
 
@@ -152,7 +158,7 @@ export default function ContactPage() {
     e.preventDefault();
     setSending(true);
     try {
-      const res = await fetch("/api/contact", {
+      const res = await fetch(`${API_BASE_URL}/api/contact`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),

@@ -24,6 +24,12 @@ export const api = axios.create({
   headers: { "Content-Type": "application/json" },
 });
 
+// Same-origin auth API (Next.js route handlers on the frontend domain)
+export const authApi = axios.create({
+  headers: { "Content-Type": "application/json" },
+  withCredentials: true,
+});
+
 const TOKEN_KEYS = ["token", "authToken"] as const;
 const AUTH_KEYS = ["token", "authToken", "user", "userRole"] as const;
 
@@ -65,12 +71,19 @@ function persistSession(token?: string, user?: User | null): void {
   }
 }
 
+const attachAuthHeader = (config: InternalAxiosRequestConfig) => {
+  const token = getStoredToken();
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+};
+
 api.interceptors.request.use(
-  (config: InternalAxiosRequestConfig) => {
-    const token = getStoredToken();
-    if (token) config.headers.Authorization = `Bearer ${token}`;
-    return config;
-  },
+  attachAuthHeader,
+  (error: AxiosError) => Promise.reject(error)
+);
+
+authApi.interceptors.request.use(
+  attachAuthHeader,
   (error: AxiosError) => Promise.reject(error)
 );
 
@@ -204,7 +217,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
 
         try {
-          const response = await api.get("/api/auth/me");
+          const response = await authApi.get("/api/auth/me");
           const fetched = extractUserData(response.data);
           if (fetched && active) {
             applySession(fetched);
@@ -244,7 +257,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       userRedirect: string
     ): Promise<void> => {
       try {
-        const response = await api.post<AuthResponse>(endpoint, body);
+        const response = await authApi.post<AuthResponse>(endpoint, body);
         const userData = extractUserData(response.data);
         if (response.data?.token) {
           persistSession(response.data.token, userData);

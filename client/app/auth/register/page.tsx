@@ -3,13 +3,7 @@
 import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import axios from "axios";
 import { useLanguage } from "@/context/LanguageContext";
-
-const api = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || "https://api.abayhub.com",
-  headers: { "Content-Type": "application/json" },
-});
 
 const INITIAL_FORM = { name: "", email: "", phone: "", password: "", confirmPassword: "" };
 const INPUT_BASE =
@@ -82,20 +76,27 @@ export default function RegisterPage() {
     setStatus({ loading: true, error: null, success: null });
     try {
       const { name, email, phone, password } = form;
-      const { data } = await api.post("/api/auth/register", { name, email, phone, password });
+      const res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ name, email, phone, password }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        success?: boolean;
+        error?: string;
+        message?: string;
+      };
 
-      if (!data.success) {
-        return setStatus({ loading: false, success: null, error: data.error || t("auth.register.error_registration_failed", "Registration failed") });
+      if (!res.ok || data.success === false) {
+        return setStatus({ loading: false, success: null, error: data.error || data.message || t("auth.register.error_registration_failed", "Registration failed") });
       }
 
       setForm(INITIAL_FORM);
       setStatus({ loading: false, error: null, success: t("auth.register.success_message", "Account created successfully! Redirecting to sign in...") });
       setTimeout(() => router.push("/auth/signin"), 2500);
-    } catch (err) {
-      const error = axios.isAxiosError(err)
-        ? err.response?.data?.error || err.response?.data?.message || t("auth.register.error_registration_generic", "Registration failed. Please try again.")
-        : t("auth.register.error_unexpected", "An unexpected error occurred. Please try again.");
-      setStatus({ loading: false, success: null, error });
+    } catch {
+      setStatus({ loading: false, success: null, error: t("auth.register.error_unexpected", "An unexpected error occurred. Please try again.") });
     }
   };
 

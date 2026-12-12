@@ -362,40 +362,6 @@ if (!isServerless) {
   process.on('SIGINT', () => gracefulShutdown('SIGINT'));
 
   (async () => {
-    const backendAlreadyRunning = await new Promise((resolve) => {
-      const request = http.get(
-        { hostname: '127.0.0.1', port: PORT, path: '/healthz', timeout: 2000 },
-        (response) => {
-          let body = '';
-          response.setEncoding('utf8');
-          response.on('data', (chunk) => {
-            body += chunk;
-          });
-          response.on('end', () => {
-            try {
-              const health = JSON.parse(body);
-              resolve(response.statusCode === 200 && health.status === 'OK');
-            } catch {
-              resolve(false);
-            }
-          });
-        }
-      );
-
-      request.on('timeout', () => {
-        request.destroy();
-        resolve(false);
-      });
-      request.on('error', () => resolve(false));
-    });
-
-    if (backendAlreadyRunning) {
-      console.log(
-        `✅ AbayHub backend is already healthy on port ${PORT}; reusing the running server. Stop its original process before restarting it.`
-      );
-      return;
-    }
-
     let dbConnected = false;
     try {
       await prisma.$connect();
@@ -437,18 +403,18 @@ if (!isServerless) {
         });
     });
 
-    server.listen(PORT, '0.0.0.0', () => {
-      const backendUrl =
-        process.env.BACKEND_URL ||
-        (isProd ? 'https://api.abayhub.com' : `http://localhost:${PORT}`);
-      console.log('\n🏭 AbayHub Server running on ' + backendUrl);
-      console.log('🌍 Environment: ' + (process.env.NODE_ENV || 'development'));
-      console.log('🚆 Platform: ' + platformName);
-      console.log('💾 Database: ' + (dbConnected ? 'PostgreSQL Connected ✅' : 'Not Connected ❌'));
-      console.log('🔓 Allowed origins:');
-      allowedOrigins.forEach((o) => console.log('   • ' + o));
-      startRestockScheduler();
-    });
+    const backendUrl =
+      process.env.BACKEND_URL ||
+      (isProd ? 'https://api.abayhub.com' : `http://localhost:${PORT}`);
+    console.log('\n🏭 AbayHub Server running on ' + backendUrl);
+    console.log('🌍 Environment: ' + (process.env.NODE_ENV || 'development'));
+    console.log('🚆 Platform: ' + platformName);
+    console.log('💾 Database: ' + (dbConnected ? 'PostgreSQL Connected ✅' : 'Not Connected ❌'));
+    console.log('🔓 Allowed origins:');
+    allowedOrigins.forEach((o) => console.log('   • ' + o));
+    startRestockScheduler();
+
+    server.listen(PORT, '0.0.0.0');
   })();
 }
 
