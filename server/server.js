@@ -5,7 +5,6 @@ console.log(
   process.env.GOOGLE_CLIENT_ID ? 'YES' : 'NO — check server/.env'
 );
 const express = require('express');
-const cors = require('cors');
 const http = require('http');
 const prisma = require('./lib/prisma');
 const cloudinary = require('./lib/cloudinary');
@@ -80,21 +79,26 @@ app.use((req, res, next) => {
 
 const stripSlash = (o) => String(o).trim().replace(/\/+$/, '');
 
-const extraOrigins = (process.env.ALLOWED_ORIGINS || '')
-  .split(',')
-  .map((o) => o.trim())
+const envOriginList = [
+  process.env.CORS_ORIGIN,
+  process.env.ALLOWED_ORIGINS,
+  process.env.CLIENT_URL,
+  process.env.FRONTEND_URL,
+  process.env.NEXT_PUBLIC_SITE_URL,
+  process.env.VITE_API_URL,
+  process.env.URL,
+  process.env.DEPLOY_PRIME_URL,
+]
+  .filter(Boolean)
+  .flatMap((v) => String(v).split(','))
+  .map((o) => stripSlash(o))
   .filter(Boolean);
 
 const allowedOrigins = new Set(
   [
     ...PRODUCTION_FRONTEND_ORIGINS,
     ...PRODUCTION_BACKEND_ORIGINS,
-    process.env.CLIENT_URL,
-    process.env.FRONTEND_URL,
-    process.env.NEXT_PUBLIC_SITE_URL,
-    process.env.VITE_API_URL,
-    process.env.URL,
-    process.env.DEPLOY_PRIME_URL,
+    ...envOriginList,
     ...(isProd
       ? []
       : [
@@ -106,10 +110,7 @@ const allowedOrigins = new Set(
           'http://127.0.0.1:3000',
           'http://127.0.0.1:5173',
         ]),
-    ...extraOrigins,
   ]
-    .filter(Boolean)
-    .map(stripSlash)
 );
 
 const CUSTOM_DOMAIN_REGEX = /^https?:\/\/([a-z0-9-]+\.)+[a-z]{2,}$/i;
@@ -134,32 +135,42 @@ function isOriginAllowed(origin) {
   return false;
 }
 
-const corsOptions = {
-  origin(origin, callback) {
-    if (isOriginAllowed(origin)) return callback(null, true);
-    console.warn(`⚠️ CORS blocked for origin: ${origin}`);
-    return callback(null, false);
-  },
-  credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH', 'HEAD'],
-  allowedHeaders: [
-    'Content-Type',
-    'Authorization',
-    'Accept',
-    'Origin',
-    'X-Requested-With',
-    'ngrok-skip-browser-warning',
-    'Cache-Control',
-    'Pragma',
-    'X-CSRF-Token',
-  ],
-  exposedHeaders: ['Content-Disposition', 'Content-Length'],
-  optionsSuccessStatus: 204,
-  maxAge: 86400,
-  preflightContinue: false,
-};
+// CORS + preflight handling — must run before body parsers, routes, and auth.
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  const allowed = isOriginAllowed(origin);
 
-app.use(cors(corsOptions));
+  if (origin) {
+    res.setHeader('Vary', 'Origin');
+    if (allowed) {
+      res.setHeader('Access-Control-Allow-Origin', stripSlash(origin));
+      res.setHeader('Access-Control-Allow-Credentials', 'true');
+    }
+  }
+
+  if (req.method === 'OPTIONS') {
+    if (origin && !allowed) {
+      console.warn(`⚠️ CORS preflight blocked for origin: ${origin}`);
+      return res.status(403).end();
+    }
+    if (allowed) {
+      const requestedHeaders = req.headers['access-control-request-headers'];
+      res.setHeader(
+        'Access-Control-Allow-Methods',
+        'GET, POST, PUT, PATCH, DELETE, OPTIONS'
+      );
+      res.setHeader(
+        'Access-Control-Allow-Headers',
+        requestedHeaders ||
+          'Content-Type, Authorization, X-Requested-With, Accept, Origin'
+      );
+      res.setHeader('Access-Control-Max-Age', '86400');
+    }
+    return res.status(204).end();
+  }
+
+  next();
+});
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
